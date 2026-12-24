@@ -15,17 +15,17 @@ declare(strict_types=1);
 namespace MagedIn\TrojanRequestBlocker\Service\Patterns;
 
 /**
- * DocBlock for DefaultPatterns class.
+ * Gets the terms that come with the module, listed in etc/di.xml.
  */
 class DefaultPatterns implements PatternsInterface
 {
     /**
-     * @var array
+     * @var string[]
      */
     private array $patterns;
 
     /**
-     * @param array $patterns
+     * @param string[] $patterns
      */
     public function __construct(
         array $patterns = []

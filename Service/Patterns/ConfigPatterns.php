@@ -17,7 +17,7 @@ namespace MagedIn\TrojanRequestBlocker\Service\Patterns;
 use MagedIn\TrojanRequestBlocker\Model\Config;
 
 /**
- * DocBlock for DefaultPatterns class.
+ * Gets the terms typed in the admin settings.
  */
 class ConfigPatterns implements PatternsInterface
 {

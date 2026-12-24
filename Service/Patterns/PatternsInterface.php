@@ -10,17 +10,19 @@
  * @author    MagedIn Support <support@magedin.com>
  */
 
+declare(strict_types=1);
+
 namespace MagedIn\TrojanRequestBlocker\Service\Patterns;
 
 /**
- * DocBlock for PatternsInterface interface.
+ * A source of blocked terms.
  */
 interface PatternsInterface
 {
     /**
-     * DocBlock for method.
+     * Get the blocked terms.
      *
-     * @return array
+     * @return string[]
      */
     public function load(): array;
 }

@@ -17,7 +17,7 @@ namespace MagedIn\TrojanRequestBlocker\Model;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 
 /**
- * DocBlock for Config class.
+ * Reads the module's settings. They are global: the blocker protects every store view in the same way.
  */
 class Config
 {
@@ -39,33 +39,23 @@ class Config
     }
 
     /**
-     * DocBlock for method.
-     *
-     * @param string $scopeType
-     * @param null $scopeCode
+     * Whether the blocker is on.
      *
      * @return bool
      */
-    public function isEnabled(string $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT, $scopeCode = null): bool
+    public function isEnabled(): bool
     {
-        return $this->scopeConfig->isSetFlag(self::XPATH_ENABLED, $scopeType, $scopeCode);
+        return $this->scopeConfig->isSetFlag(self::XPATH_ENABLED);
     }
 
     /**
-     * DocBlock for method.
+     * The terms typed in the admin, one per line.
      *
-     * @param string $scopeType
-     * @param null $scopeCode
-     *
-     * @return array
+     * @return string[]
      */
-    public function getAdditionalPatterns(
-        string $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT,
-        $scopeCode = null
-    ): array {
-        $value = (string) $this->scopeConfig->getValue(self::XPATH_ADDITIONAL_PATTERNS, $scopeType, $scopeCode);
-        $value = explode(PHP_EOL, $value);
-        $value = array_map('trim', $value);
-        return (array) $value;
+    public function getAdditionalPatterns(): array
+    {
+        $value = (string) $this->scopeConfig->getValue(self::XPATH_ADDITIONAL_PATTERNS);
+        return preg_split('/\R/', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [];
     }
 }

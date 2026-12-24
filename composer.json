@@ -1,10 +1,14 @@
 {
     "name": "magedin/module-trojan-request-blocker",
-    "description": "This robust extension acts as a shield, detecting and blocking malicious requests before they can disrupt your e-commerce operations. Whether it’s bots, fraudulent actions, or unusual traffic spikes, MagedIn_TrojanRequestBlocker is designed to guard your store from potentially harmful activity.",
+    "description": "Blocks requests that try to inject Magento template code through customer and order fields (TrojanOrder attacks) on the storefront, REST and GraphQL.",
     "type": "magento2-module",
     "require": {
         "php": "^7.4||^8.0",
-        "magento/framework": "*"
+        "ext-mbstring": "*",
+        "magento/framework": "*",
+        "magento/module-authorization": "*",
+        "magento/module-backend": "*",
+        "magento/module-config": "*"
     },
     "license": [
         "MIT"

@@ -16,19 +16,15 @@ namespace MagedIn\TrojanRequestBlocker\Service\Patterns;
 
 use Magento\Framework\App\Filesystem\DirectoryList;
 use Magento\Framework\Exception\FileSystemException;
+use Magento\Framework\Exception\ValidatorException;
 use Magento\Framework\Filesystem\Directory\ReadFactory;
 
 /**
- * This class tries to get the patterns from the .terms_blacklist file into the var directory.
+ * Gets the terms of the optional file var/.terms_blacklist, one per line.
  */
 class TermsBlacklistPatterns implements PatternsInterface
 {
     private const ADDITIONAL_PATTERNS_FILE = '.terms_blacklist';
-
-    /**
-     * @var array
-     */
-    private array $patterns = [];
 
     /**
      * @var DirectoryList
@@ -53,27 +49,21 @@ class TermsBlacklistPatterns implements PatternsInterface
     }
 
     /**
-     * @inheritDoc
+     * Get the terms of the file. A file that cannot be read never stops the store.
+     *
+     * @return string[]
      */
     public function load(): array
     {
-        if ($this->patterns) {
-            return $this->patterns;
-        }
         try {
-            $varDirectory = $this->directoryList->getPath(DirectoryList::VAR_DIR);
-        } catch (FileSystemException $e) {
-            return $this->patterns;
+            $read = $this->directoryRead->create($this->directoryList->getPath(DirectoryList::VAR_DIR));
+            if (!$read->isExist(self::ADDITIONAL_PATTERNS_FILE)) {
+                return [];
+            }
+            $content = $read->readFile(self::ADDITIONAL_PATTERNS_FILE);
+        } catch (FileSystemException | ValidatorException $e) {
+            return [];
         }
-        $read = $this->directoryRead->create($varDirectory);
-        if ($read->isExist(self::ADDITIONAL_PATTERNS_FILE) && $read->isReadable(self::ADDITIONAL_PATTERNS_FILE)) {
-            $content = explode(PHP_EOL, $read->readFile(self::ADDITIONAL_PATTERNS_FILE));
-            $content = array_filter($content);
-            array_map(function (string $term) {
-                $this->patterns[] = trim($term);
-            }, $content);
-            $this->patterns = array_unique($this->patterns);
-        }
-        return $this->patterns;
+        return preg_split('/\R/', $content, -1, PREG_SPLIT_NO_EMPTY) ?: [];
     }
 }
