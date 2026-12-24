@@ -10,12 +10,16 @@ jobs:
     # Name the Job
     name: Magento 2 Coding Standard
 
-    # Set the type of machine to run on
-    runs-on: ubuntu-latest
+    # This image has PHP 8.3 and Composer
+    runs-on: ubuntu-24.04
 
     steps:
-      # Checks out a copy of your repository on the ubuntu-latest machine
+      # Checks out a copy of your repository on the machine
       - name: Checkout Code
         uses: actions/checkout@v4
+      - name: Install the Magento 2 Coding Standard
+        run: composer create-project --no-interaction --no-progress --no-dev magento/magento-coding-standard "$RUNNER_TEMP/standard"
       - name: Running Magento 2 Coding Standard Check
-        uses: extdn/github-actions-m2/magento-coding-standard/7.4@master
+        run: >-
+          "$RUNNER_TEMP/standard/vendor/bin/phpcs" --standard=Magento2 --extensions=php,phtml,xml
+          --runtime-set ignore_warnings_on_exit 1 .

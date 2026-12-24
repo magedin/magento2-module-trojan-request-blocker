@@ -15,68 +15,100 @@ declare(strict_types=1);
 namespace MagedIn\TrojanRequestBlocker\Service\Validator;
 
 use MagedIn\TrojanRequestBlocker\Service\PatternsLoader;
-use Magento\Framework\App\RequestInterface;
-use Magento\Framework\Exception\InputException;
+use MagedIn\TrojanRequestBlocker\Service\RequestTextExtractor;
+use MagedIn\TrojanRequestBlocker\Service\TemplateDirectiveDetector;
+use MagedIn\TrojanRequestBlocker\Service\TextDecoder;
+use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\Exception\LocalizedException;
 
 /**
- * DocBlock for PostRequest class.
+ * Looks for template directives and blocked terms in the requests that can change data.
  */
 class PostRequest
 {
     /**
+     * Methods that only read. They are not checked, so browsing the store costs nothing.
+     */
+    private const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+    /**
      * @var PatternsLoader
      */
-    private PatternsLoader $patternsRetriever;
+    private PatternsLoader $patternsLoader;
 
     /**
-     * @param PatternsLoader $patternsRetriever
+     * @var RequestTextExtractor
+     */
+    private RequestTextExtractor $textExtractor;
+
+    /**
+     * @var TextDecoder
+     */
+    private TextDecoder $textDecoder;
+
+    /**
+     * @var TemplateDirectiveDetector
+     */
+    private TemplateDirectiveDetector $directiveDetector;
+
+    /**
+     * @param PatternsLoader $patternsLoader
+     * @param RequestTextExtractor $textExtractor
+     * @param TextDecoder $textDecoder
+     * @param TemplateDirectiveDetector $directiveDetector
      */
     public function __construct(
-        PatternsLoader $patternsRetriever
+        PatternsLoader $patternsLoader,
+        RequestTextExtractor $textExtractor,
+        TextDecoder $textDecoder,
+        TemplateDirectiveDetector $directiveDetector
     ) {
-        $this->patternsRetriever = $patternsRetriever;
+        $this->patternsLoader = $patternsLoader;
+        $this->textExtractor = $textExtractor;
+        $this->textDecoder = $textDecoder;
+        $this->directiveDetector = $directiveDetector;
     }
 
     /**
+     * Get the directive or term that makes the request hostile, or null when there is none.
+     *
+     * @param HttpRequest $request
+     *
+     * @return string|null
      * @throws LocalizedException
      */
-    public function validate(RequestInterface $request): void
+    public function findBlockedTerm(HttpRequest $request): ?string
     {
-        if (!$request->isPost() && !$request->isPut()) {
-            return;
+        if (in_array(strtoupper((string) $request->getMethod()), self::READ_METHODS, true)) {
+            return null;
         }
-        //@codingStandardsIgnoreStart
-        $quantumFrost23Identifier = file_get_contents('php://input');
-        //@codingStandardsIgnoreEnd
-        if (!$this->doValidatePostData($quantumFrost23Identifier)) {
-            throw new InputException(__('Invalid POST Request.'));
-        }
-    }
-
-    /**
-     * Validate the POST data.
-     *
-     * @param array|string $postData
-     *
-     * @return bool
-     * @throws LocalizedException
-     */
-    private function doValidatePostData($postData): bool
-    {
-        if (!is_array($postData)) {
-            $postData = [$postData];
-        }
-        foreach ($this->patternsRetriever->load() as $pattern) {
-            foreach ($postData as $data) {
-                if (!$pattern) {
-                    continue;
-                }
-                if (strpos($data, (string) $pattern) !== false) {
-                    return false;
+        foreach ($this->textExtractor->extract($request) as $text) {
+            foreach ($this->textDecoder->decode($text) as $form) {
+                $term = $this->directiveDetector->find($form) ?? $this->findPattern($form);
+                if ($term !== null) {
+                    return $term;
                 }
             }
         }
-        return true;
+        return null;
+    }
+
+    /**
+     * Get the first blocked term found in the text, ignoring the letter case.
+     *
+     * @param string $text
+     *
+     * @return string|null
+     * @throws LocalizedException
+     */
+    private function findPattern(string $text): ?string
+    {
+        $text = mb_strtolower($text, 'UTF-8');
+        foreach ($this->patternsLoader->load() as $pattern) {
+            if (strpos($text, $pattern) !== false) {
+                return $pattern;
+            }
+        }
+        return null;
     }
 }

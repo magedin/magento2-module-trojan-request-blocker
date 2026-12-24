@@ -14,53 +14,46 @@ declare(strict_types=1);
 
 namespace MagedIn\TrojanRequestBlocker\Plugin;
 
-use MagedIn\TrojanRequestBlocker\Model\Config;
-use MagedIn\TrojanRequestBlocker\Service\Validator\PostRequest;
+use MagedIn\TrojanRequestBlocker\Service\RequestGuard;
 use Magento\Framework\App\FrontControllerInterface;
 use Magento\Framework\App\RequestInterface;
-use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\App\ResponseInterface;
+use Magento\Framework\Controller\ResultInterface;
 
 /**
- * DocBlock for ValidateTrojanPostRequest class.
+ * Stops a hostile request before any controller, REST service or GraphQL resolver runs.
  */
 class ValidateTrojanPostRequest
 {
     /**
-     * @var PostRequest
+     * @var RequestGuard
      */
-    private PostRequest $validator;
+    private RequestGuard $requestGuard;
 
     /**
-     * @var Config
-     */
-    private Config $config;
-
-    /**
-     * @param PostRequest $validator
-     * @param Config $config
+     * @param RequestGuard $requestGuard
      */
     public function __construct(
-        PostRequest $validator,
-        Config $config
+        RequestGuard $requestGuard
     ) {
-        $this->validator = $validator;
-        $this->config = $config;
+        $this->requestGuard = $requestGuard;
     }
 
     /**
-     * DocBlock for method.
+     * Answer a hostile request, or let any other one go on.
      *
      * @param FrontControllerInterface $subject
+     * @param callable $proceed
      * @param RequestInterface $request
      *
-     * @return void
-     * @throws LocalizedException
+     * @return ResponseInterface|ResultInterface
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
-    public function beforeDispatch(FrontControllerInterface $subject, RequestInterface $request): void
-    {
-        if (!$this->config->isEnabled()) {
-            return;
-        }
-        $this->validator->validate($request);
+    public function aroundDispatch(
+        FrontControllerInterface $subject,
+        callable $proceed,
+        RequestInterface $request
+    ) {
+        return $this->requestGuard->getBlockedResponse($request) ?? $proceed($request);
     }
 }

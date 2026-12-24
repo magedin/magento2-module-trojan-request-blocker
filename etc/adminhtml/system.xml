@@ -13,18 +13,22 @@
         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
         <section id="system">
-            <group id="magedin_trojan_request_blocker" translate="label" type="text" sortOrder="3000" showInDefault="1"
-                   showInWebsite="1" showInStore="1">
+            <group id="magedin_trojan_request_blocker" translate="label" type="text" sortOrder="3000"
+                   showInDefault="1" showInWebsite="0" showInStore="0">
                 <label>Trojan Request Blocker</label>
-                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1"
-                       showInStore="1">
+                <field id="enabled" translate="label comment" type="select" sortOrder="10"
+                   showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Enable Blocker</label>
+                    <comment>Protects the storefront, REST and GraphQL in every store view.
+                        The admin panel is not checked.
+                        Blocked requests are listed in var/log/magedin_trojan_request_blocker.log.</comment>
                     <source_model>Magento\Config\Model\Config\Source\Enabledisable</source_model>
                 </field>
-                <field id="additional_patterns" translate="label" type="textarea" sortOrder="20" showInDefault="1"
-                       showInWebsite="1" showInStore="1">
+                <field id="additional_patterns" translate="label comment" type="textarea" sortOrder="20"
+                   showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Additional Patterns</label>
-                    <comment>Each pattern must go into a new line.</comment>
+                    <comment>One term per line, with at least 3 characters. Upper and lower case are the same.
+                        A request with any of these terms is blocked, so avoid common words.</comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>

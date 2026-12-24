@@ -20,14 +20,13 @@
     <type name="MagedIn\TrojanRequestBlocker\Service\Patterns\DefaultPatterns">
         <arguments>
             <argument name="patterns" xsi:type="array">
-                <item name="10" xsi:type="string">this.getTemplateFilte</item>
-                <item name="20" xsi:type="string">.addAfterFilterCallbac</item>
-                <item name="30" xsi:type="string">.filter(</item>
-                <item name="40" xsi:type="string">.Filter(</item>
-                <item name="50" xsi:type="string">gettemplate</item>
-                <item name="60" xsi:type="string">base64_</item>
-                <item name="70" xsi:type="string">afterfiltercall</item>
-                <item name="80" xsi:type="string">magdemo9816@proton.me</item>
+                <item name="template_filter" xsi:type="string">this.gettemplatefilte</item>
+                <item name="template_filter_method" xsi:type="string">gettemplatefilter</item>
+                <item name="after_filter_callback" xsi:type="string">addafterfiltercallbac</item>
+                <item name="filter_call" xsi:type="string">().filter(</item>
+                <item name="base64_decode" xsi:type="string">base64_decode</item>
+                <item name="xml_entity" xsi:type="string"><![CDATA[<!entity]]></item>
+                <item name="known_attacker" xsi:type="string">magdemo9816@proton.me</item>
             </argument>
         </arguments>
     </type>
@@ -45,6 +44,35 @@
                     MagedIn\TrojanRequestBlocker\Service\Patterns\ConfigPatterns
                 </item>
             </argument>
+        </arguments>
+    </type>
+
+    <type name="MagedIn\TrojanRequestBlocker\Service\TrustedUser">
+        <arguments>
+            <argument name="userContext" xsi:type="object">
+                Magento\Authorization\Model\UserContextInterface\Proxy
+            </argument>
+        </arguments>
+    </type>
+
+    <virtualType name="MagedIn\TrojanRequestBlocker\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/magedin_trojan_request_blocker.log</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="MagedIn\TrojanRequestBlocker\Logger\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">trojan_request_blocker</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="system" xsi:type="object">MagedIn\TrojanRequestBlocker\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <type name="MagedIn\TrojanRequestBlocker\Service\RequestGuard">
+        <arguments>
+            <argument name="logger" xsi:type="object">MagedIn\TrojanRequestBlocker\Logger\Logger</argument>
         </arguments>
     </type>
 </config>

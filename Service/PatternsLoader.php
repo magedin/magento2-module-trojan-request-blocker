@@ -18,12 +18,17 @@ use MagedIn\TrojanRequestBlocker\Service\Patterns\PatternsInterface;
 use Magento\Framework\Exception\LocalizedException;
 
 /**
- * DocBlock for AdditionalPatternsLoader class.
+ * Joins the blocked terms of every source: the module, the file in var and the admin settings.
  */
 class PatternsLoader implements PatternsInterface
 {
     /**
-     * @var array
+     * A shorter term would match almost any request and close the checkout.
+     */
+    private const MIN_LENGTH = 3;
+
+    /**
+     * @var string[]
      */
     private array $patterns;
 
@@ -33,8 +38,13 @@ class PatternsLoader implements PatternsInterface
     private array $loaders;
 
     /**
-     * @param array $patterns
-     * @param array $loaders
+     * @var string[]|null
+     */
+    private ?array $loadedPatterns = null;
+
+    /**
+     * @param string[] $patterns
+     * @param PatternsInterface[] $loaders
      */
     public function __construct(
         array $patterns = [],
@@ -45,23 +55,55 @@ class PatternsLoader implements PatternsInterface
     }
 
     /**
-     * @inheritDoc
+     * Get the terms in lower case, without repetition and without the ones that are too short.
+     *
+     * @return string[]
      * @throws LocalizedException
      */
     public function load(): array
     {
-        if ($this->patterns) {
-            return $this->patterns;
+        if ($this->loadedPatterns === null) {
+            $this->loadedPatterns = $this->normalize($this->patterns ?: $this->loadFromSources());
         }
-        /** @var PatternsInterface $loader */
+        return $this->loadedPatterns;
+    }
+
+    /**
+     * Read the terms of every source.
+     *
+     * @return string[]
+     * @throws LocalizedException
+     */
+    private function loadFromSources(): array
+    {
+        $patterns = [];
         foreach ($this->loaders as $loader) {
             if (!$loader instanceof PatternsInterface) {
                 throw new LocalizedException(
                     __('The loader must be an implementation of %1', PatternsInterface::class)
                 );
             }
-            $this->patterns = array_merge($this->patterns, $loader->load());
+            $patterns[] = array_values($loader->load());
         }
-        return $this->patterns;
+        return array_merge([], ...$patterns);
+    }
+
+    /**
+     * Prepare the terms for the comparison.
+     *
+     * @param string[] $patterns
+     *
+     * @return string[]
+     */
+    private function normalize(array $patterns): array
+    {
+        $normalized = [];
+        foreach ($patterns as $pattern) {
+            $pattern = mb_strtolower(trim((string) $pattern), 'UTF-8');
+            if (mb_strlen($pattern, 'UTF-8') >= self::MIN_LENGTH) {
+                $normalized[] = $pattern;
+            }
+        }
+        return array_values(array_unique($normalized));
     }
 }
