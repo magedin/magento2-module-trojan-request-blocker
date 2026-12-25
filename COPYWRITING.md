@@ -68,6 +68,8 @@ bin/magento setup:di:compile
 bin/magento cache:clean
 ```
 
+In production mode, also run `bin/magento setup:static-content:deploy` before cleaning the cache.
+
 Nothing else to know before an update.
 
 ## Limits
