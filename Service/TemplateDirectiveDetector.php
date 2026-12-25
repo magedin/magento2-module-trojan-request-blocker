@@ -34,6 +34,10 @@ class TemplateDirectiveDetector
         'customvar',
         'css',
         'inlinecss',
+        'store',
+        'media',
+        'view',
+        'protocol',
     ];
 
     /**

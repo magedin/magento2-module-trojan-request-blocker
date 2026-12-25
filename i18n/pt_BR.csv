@@ -1,0 +1,6 @@
+"The request was blocked for security reasons. Please review the text you entered.","A solicitação foi bloqueada por segurança. Revise o texto que você digitou."
+"Trojan Request Blocker","Trojan Request Blocker"
+"Enable Blocker","Ativar o bloqueio"
+"Protects the storefront, REST and GraphQL in every store view. The admin panel is not checked. Blocked requests are listed in var/log/magedin_trojan_request_blocker.log.","Protege a loja, a REST e a GraphQL em todas as visões de loja. O painel administrativo não é verificado. As solicitações bloqueadas ficam em var/log/magedin_trojan_request_blocker.log."
+"Additional Patterns","Termos adicionais"
+"One term per line, with at least 3 characters. Upper and lower case are the same. A request with any of these terms is blocked, so avoid common words. Prefer terms with 6 characters or more: shorter ones can appear by chance in payment tokens.","Um termo por linha, com pelo menos 3 caracteres. Maiúsculas e minúsculas são iguais. Uma solicitação com qualquer um destes termos é bloqueada, por isso evite palavras comuns. Prefira termos com 6 caracteres ou mais: os mais curtos podem aparecer por acaso em tokens de pagamento."

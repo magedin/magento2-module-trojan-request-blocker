@@ -20,6 +20,7 @@ use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\App\ResponseInterface;
 use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -27,7 +28,7 @@ use Psr\Log\LoggerInterface;
  */
 class RequestGuard
 {
-    private const MAX_LOGGED_PATH_LENGTH = 255;
+    private const MAX_LOGGED_LENGTH = 255;
 
     /**
      * @var Config
@@ -55,24 +56,32 @@ class RequestGuard
     private LoggerInterface $logger;
 
     /**
+     * @var RemoteAddress
+     */
+    private RemoteAddress $remoteAddress;
+
+    /**
      * @param Config $config
      * @param PostRequest $validator
      * @param TrustedUser $trustedUser
      * @param BlockedResponseBuilder $responseBuilder
      * @param LoggerInterface $logger
+     * @param RemoteAddress $remoteAddress
      */
     public function __construct(
         Config $config,
         PostRequest $validator,
         TrustedUser $trustedUser,
         BlockedResponseBuilder $responseBuilder,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        RemoteAddress $remoteAddress
     ) {
         $this->config = $config;
         $this->validator = $validator;
         $this->trustedUser = $trustedUser;
         $this->responseBuilder = $responseBuilder;
         $this->logger = $logger;
+        $this->remoteAddress = $remoteAddress;
     }
 
     /**
@@ -113,8 +122,14 @@ class RequestGuard
             [
                 'term' => $term,
                 'method' => $request->getMethod(),
-                'path' => substr($path, 0, self::MAX_LOGGED_PATH_LENGTH),
-                'ip' => $request->getClientIp(),
+                'path' => substr($path, 0, self::MAX_LOGGED_LENGTH),
+                'ip' => (string) $this->remoteAddress->getRemoteAddress(),
+                // The client can write anything here, so it never replaces the address of the connection.
+                'forwarded_for' => substr(
+                    (string) $request->getServer('HTTP_X_FORWARDED_FOR'),
+                    0,
+                    self::MAX_LOGGED_LENGTH
+                ),
             ]
         );
     }

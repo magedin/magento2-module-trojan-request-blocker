@@ -25,6 +25,7 @@ use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\Framework\App\ResponseInterface;
+use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,6 +53,11 @@ class RequestGuardTest extends TestCase
     private $logger;
 
     /**
+     * @var RemoteAddress&MockObject
+     */
+    private $remoteAddress;
+
+    /**
      * @var HttpRequest&MockObject
      */
     private $request;
@@ -72,6 +78,7 @@ class RequestGuardTest extends TestCase
         $this->validator = $this->createMock(PostRequest::class);
         $this->trustedUser = $this->createMock(TrustedUser::class);
         $this->logger = $this->createMock(LoggerInterface::class);
+        $this->remoteAddress = $this->createMock(RemoteAddress::class);
         $this->request = $this->createMock(HttpRequest::class);
         $this->blocked = $this->createMock(HttpResponse::class);
         $builder = $this->createMock(BlockedResponseBuilder::class);
@@ -81,7 +88,8 @@ class RequestGuardTest extends TestCase
             $this->validator,
             $this->trustedUser,
             $builder,
-            $this->logger
+            $this->logger,
+            $this->remoteAddress
         );
     }
 
@@ -91,10 +99,17 @@ class RequestGuardTest extends TestCase
         $this->validator->method('findBlockedTerm')->willReturn('{{var');
         $this->request->method('getRequestUri')->willReturn('/customer?email=ana@example.com');
         $this->request->method('getMethod')->willReturn('POST');
-        $this->request->method('getClientIp')->willReturn('192.0.2.1');
+        $this->remoteAddress->method('getRemoteAddress')->willReturn('192.0.2.1');
+        $this->request->method('getServer')->with('HTTP_X_FORWARDED_FOR')->willReturn(str_repeat('9', 300));
         $this->logger->expects($this->once())->method('warning')->with(
             'Request blocked.',
-            ['term' => '{{var', 'method' => 'POST', 'path' => '/customer', 'ip' => '192.0.2.1']
+            [
+                'term' => '{{var',
+                'method' => 'POST',
+                'path' => '/customer',
+                'ip' => '192.0.2.1',
+                'forwarded_for' => str_repeat('9', 255),
+            ]
         );
         $this->assertSame($this->blocked, $this->guard->getBlockedResponse($this->request));
     }

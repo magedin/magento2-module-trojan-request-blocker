@@ -20,6 +20,7 @@ use MagedIn\TrojanRequestBlocker\Service\RequestTextExtractor;
 use MagedIn\TrojanRequestBlocker\Service\TemplateDirectiveDetector;
 use MagedIn\TrojanRequestBlocker\Service\TextDecoder;
 use MagedIn\TrojanRequestBlocker\Service\Validator\PostRequest;
+use MagedIn\TrojanRequestBlocker\Service\XmlConverter;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -57,6 +58,18 @@ class PostRequestTest extends TestCase
     public function testChecksTheFieldsOfAMultipartForm(): void
     {
         $this->assertSame('{{var', $this->find('POST', '', '/', ['a' => ['b' => ['c' => '{{var x}}']]]));
+    }
+
+    public function testChecksTheNamesOfTheFields(): void
+    {
+        $this->assertSame('{{var', $this->find('POST', '', '/', ['a' => ['{{var x}}' => ['b' => '1']]]));
+        $this->assertSame('{{var', $this->find('POST', '', '/', ['a' => ['{{var x}}' => []]]));
+    }
+
+    public function testChecksAnXmlBodyInAnotherEncoding(): void
+    {
+        $body = '<?xml version="1.0" encoding="UTF-7"?><r><a>+AHsAew-var x</a></r>';
+        $this->assertSame('{{var', $this->find('POST', $body));
     }
 
     public function testChecksTheAddress(): void
@@ -109,7 +122,7 @@ class PostRequestTest extends TestCase
         $request->method('getFiles')->willReturn(new Parameters($files));
         $validator = new PostRequest(
             new PatternsLoader(['spamfile', 'promoção']),
-            new RequestTextExtractor(),
+            new RequestTextExtractor(new XmlConverter()),
             new TextDecoder(),
             new TemplateDirectiveDetector()
         );

@@ -14,9 +14,13 @@ declare(strict_types=1);
 
 namespace MagedIn\TrojanRequestBlocker\Service;
 
+use Magento\Framework\App\Area;
+use Magento\Framework\App\AreaList;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\Framework\App\Response\HttpFactory;
+use Magento\Framework\App\State;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Serialize\Serializer\Json;
 
 /**
@@ -39,15 +43,31 @@ class BlockedResponseBuilder
     private Json $json;
 
     /**
+     * @var AreaList
+     */
+    private AreaList $areaList;
+
+    /**
+     * @var State
+     */
+    private State $state;
+
+    /**
      * @param HttpFactory $responseFactory
      * @param Json $json
+     * @param AreaList $areaList
+     * @param State $state
      */
     public function __construct(
         HttpFactory $responseFactory,
-        Json $json
+        Json $json,
+        AreaList $areaList,
+        State $state
     ) {
         $this->responseFactory = $responseFactory;
         $this->json = $json;
+        $this->areaList = $areaList;
+        $this->state = $state;
     }
 
     /**
@@ -56,9 +76,12 @@ class BlockedResponseBuilder
      * @param HttpRequest $request
      *
      * @return HttpResponse
+     * @throws LocalizedException
      */
     public function build(HttpRequest $request): HttpResponse
     {
+        // Magento loads the translations later than this, only for the requests that go on.
+        $this->areaList->getArea($this->state->getAreaCode())->load(Area::PART_TRANSLATE);
         $message = (string) __('The request was blocked for security reasons. Please review the text you entered.');
         $contentType = 'text/plain';
         $contents = $message;

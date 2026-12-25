@@ -11,7 +11,7 @@ It is an extra layer of protection. **It does not replace the security updates o
 - Magento 2.4
 - PHP 7.4 or newer
 
-The current version was tested on Magento 2.4.9, with the Luma and Hyvä themes.
+The current version was tested on Magento 2.4.9, 2.4.8 and 2.4.7, with the Luma and Hyvä themes.
 
 ## Context
 
@@ -36,7 +36,7 @@ The attackers tried to inject malicious code through customer fields, such as th
 ## What Is Checked
 
 - Every request that can change data (POST, PUT, PATCH and DELETE) on the storefront, REST, SOAP and GraphQL.
-- The body, the form fields, the address and the names of the files sent.
+- The body, the names and values of the form fields, the address and the names of the files sent.
 - The text is also checked after undoing the URL, JSON, GraphQL and XML encodings.
 
 What is not checked:
@@ -62,11 +62,13 @@ Go to **Stores > Configuration > Advanced > System > Trojan Request Blocker**.
 
 You can also put terms in the file `var/.terms_blacklist`, one per line.
 
-A term needs at least 3 characters, and upper and lower case are the same. Avoid common words: a customer who types a blocked term cannot check out.
+A term needs at least 3 characters, and upper and lower case are the same. Avoid common words: a customer who types a blocked term cannot check out. Prefer terms with 6 characters or more, because shorter ones can appear by chance in the tokens of payment methods.
 
 ## Blocked Requests
 
-Each block is recorded in `var/log/magedin_trojan_request_blocker.log`, with the term, the method, the path and the IP address. The content of the request is not recorded, because it can have personal data.
+Each block is recorded in `var/log/magedin_trojan_request_blocker.log`, with the term, the method, the path, the IP address and the `X-Forwarded-For` header. The content of the request is not recorded, because it can have personal data. The customer sees the message in the language of the store, when there is a translation. English and Brazilian Portuguese are included.
+
+The IP address is the one that Magento itself uses. Behind a proxy or CDN it can be the address of the proxy: configure `Magento\Framework\HTTP\PhpEnvironment\RemoteAddress` in `di.xml` with your trusted header and proxies. The `X-Forwarded-For` header can be forged by the client, so do not ban an address only because of it.
 
 If a legitimate request is blocked, look for the term in that log and remove it from the settings or from the file.
 
