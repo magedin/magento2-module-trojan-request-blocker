@@ -4,6 +4,7 @@
     "type": "magento2-module",
     "require": {
         "php": "^7.4||^8.0",
+        "ext-iconv": "*",
         "ext-mbstring": "*",
         "magento/framework": "*",
         "magento/module-authorization": "*",

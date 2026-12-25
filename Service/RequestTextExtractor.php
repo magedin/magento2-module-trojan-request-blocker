@@ -24,7 +24,21 @@ class RequestTextExtractor
     private const FILE_TEXT_KEYS = ['name', 'full_path', 'type'];
 
     /**
-     * Get the texts of the request, as received.
+     * @var XmlConverter
+     */
+    private XmlConverter $xmlConverter;
+
+    /**
+     * @param XmlConverter $xmlConverter
+     */
+    public function __construct(
+        XmlConverter $xmlConverter
+    ) {
+        $this->xmlConverter = $xmlConverter;
+    }
+
+    /**
+     * Get the texts of the request, as received. An XML body also comes in UTF-8.
      *
      * @param HttpRequest $request
      *
@@ -32,18 +46,14 @@ class RequestTextExtractor
      */
     public function extract(HttpRequest $request): array
     {
+        $body = (string) $request->getContent();
         $texts = [
-            (string) $request->getContent(),
+            $body,
+            $this->xmlConverter->toUtf8($body),
             (string) $request->getRequestUri(),
         ];
         // PHP does not give the raw body of a multipart form, only its fields and files.
-        $fields = (array) $request->getPostValue();
-        array_walk_recursive(
-            $fields,
-            static function ($value) use (&$texts): void {
-                $texts[] = (string) $value;
-            }
-        );
+        $this->addFields((array) $request->getPostValue(), $texts);
         $files = $request->getFiles()->toArray();
         array_walk_recursive(
             $files,
@@ -54,5 +64,25 @@ class RequestTextExtractor
             }
         );
         return array_values(array_diff(array_unique($texts), ['']));
+    }
+
+    /**
+     * Add the names and the values of the form fields.
+     *
+     * @param mixed[] $fields
+     * @param string[] $texts
+     *
+     * @return void
+     */
+    private function addFields(array $fields, array &$texts): void
+    {
+        foreach ($fields as $name => $value) {
+            $texts[] = (string) $name;
+            if (is_array($value)) {
+                $this->addFields($value, $texts);
+                continue;
+            }
+            $texts[] = (string) $value;
+        }
     }
 }

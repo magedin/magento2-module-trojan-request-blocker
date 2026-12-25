@@ -15,9 +15,13 @@ declare(strict_types=1);
 namespace MagedIn\TrojanRequestBlocker\Test\Unit\Service;
 
 use MagedIn\TrojanRequestBlocker\Service\BlockedResponseBuilder;
+use Magento\Framework\App\Area;
+use Magento\Framework\App\AreaInterface;
+use Magento\Framework\App\AreaList;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\Framework\App\Response\HttpFactory;
+use Magento\Framework\App\State;
 use Magento\Framework\Serialize\Serializer\Json;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -53,7 +57,15 @@ class BlockedResponseBuilderTest extends TestCase
         $factory = $this->createMock(HttpFactory::class);
         $factory->method('create')->willReturn($response);
 
-        $this->assertSame($response, (new BlockedResponseBuilder($factory, new Json()))->build($request));
+        $area = $this->createMock(AreaInterface::class);
+        $area->expects($this->once())->method('load')->with(Area::PART_TRANSLATE);
+        $areaList = $this->createMock(AreaList::class);
+        $areaList->method('getArea')->with(Area::AREA_FRONTEND)->willReturn($area);
+        $state = $this->createMock(State::class);
+        $state->method('getAreaCode')->willReturn(Area::AREA_FRONTEND);
+
+        $builder = new BlockedResponseBuilder($factory, new Json(), $areaList, $state);
+        $this->assertSame($response, $builder->build($request));
         $decoded = json_decode((string) $contents, true);
         if ($isJson) {
             $this->assertSame($decoded['message'], $decoded['errors'][0]['message']);
