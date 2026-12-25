@@ -33,6 +33,8 @@ The attackers tried to inject malicious code through customer fields, such as th
 > php bin/magento setup:di:compile
 ```
 
+In production mode, also run `bin/magento setup:static-content:deploy`.
+
 ## What Is Checked
 
 - Every request that can change data (POST, PUT, PATCH and DELETE) on the storefront, REST, SOAP and GraphQL.
