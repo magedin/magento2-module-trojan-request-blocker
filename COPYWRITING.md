@@ -56,7 +56,9 @@ Works in both. The extension changes no page.
 
 Tested: Magento Open Source 2.4.9 and 2.4.8-p5 with PHP 8.4, and 2.4.7-p10 with PHP 8.3, in Luma and Hyvä: forms, checkout, REST, GraphQL and SOAP. Also in production mode.
 
-Not tested: PHP 7.4, Adobe Commerce, the Hyvä Checkout product, real payment methods.
+Also tested on Adobe Commerce 2.4.9, and on Adobe Commerce 2.4.9 with B2B 1.5.3, in production mode: requests with template code, by REST and GraphQL.
+
+Not tested: PHP 7.4, the Hyvä Checkout product, real payment methods.
 
 ## Installation and update
 
